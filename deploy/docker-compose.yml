@@ -1,0 +1,25 @@
+services:
+  # 静态排盘站（Next.js 导出的 out/）
+  web:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./out:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  # 断语查表 + AI 解读 API
+  api:
+    build: .
+    volumes:
+      - ./data:/data
+    environment:
+      - DB_PATH=/data/ziwei.db
+      # 下面三个 AI 配置可选：不配则查表正常、AI 解读不可用
+      - AI_API_KEY=${AI_API_KEY:-}
+      - AI_BASE_URL=${AI_BASE_URL:-https://api.deepseek.com/v1}
+      - AI_MODEL=${AI_MODEL:-deepseek-chat}
+    restart: unless-stopped

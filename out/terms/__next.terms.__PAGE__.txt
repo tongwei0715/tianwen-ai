@@ -1,0 +1,41 @@
+1:"$Sreact.fragment"
+2:"/_next/static/chunks/1zt3yucqstibl.js"
+3:I[80492,["$2"],"ThemeProvider"]
+4:I[39756,["$2"],"default"]
+5:I[37457,["$2"],"default"]
+6:I[2355,["$2"],"Analytics"]
+7:I[57215,["$2"],"SpeedInsights"]
+1b:"ViewportBoundary"
+1c:I[97367,["$2"],"$1b"]
+1d:"MetadataBoundary"
+1e:I[97367,["$2"],"$1d"]
+1f:"$Sreact.suspense"
+:HL["/_next/static/chunks/1hrhr1wl1d-v_.css","style"]
+9:X
+c:X
+c:C
+d:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[[["$","header",null,{"style":{"position":"sticky","top":0,"zIndex":50,"background":"var(--bg-0)","borderBottom":"1px solid var(--bdr)","padding":"14px 24px","display":"flex","alignItems":"center","gap":"16px"},"children":[["$","a",null,{"href":"/","style":{"display":"inline-flex","alignItems":"center","gap":"6px","fontSize":"13px","color":"var(--tx-3)","textDecoration":"none"},"children":[["$","span",null,{"style":{"fontSize":"16px"},"children":"‹"}],["$","span",null,{"children":"返回首页"}]]}],["$","div",null,{"style":{"width":"1px","height":"20px","background":"var(--bdr-med)"}}],["$","span",null,{"style":{"fontSize":"12px","color":"var(--ac)","letterSpacing":"0.2em"},"children":"紫微命盘"}]]}],["$","main",null,{"style":{"maxWidth":800,"margin":"0 auto","padding":"60px 24px 80px","color":"var(--tx-1)","lineHeight":1.8},"children":[["$","h1",null,{"style":{"fontSize":28,"fontWeight":600,"marginBottom":8},"children":"服务条款"}],["$","p",null,{"style":{"fontSize":12,"color":"var(--tx-3)","marginBottom":32},"children":"最后更新：2026年4月"}],["$","h2",null,{"style":{"fontSize":18,"marginTop":32,"marginBottom":12},"children":"1. 服务概述"}],["$","p",null,{"children":["紫微命盘（以下简称\"本平台\"）基于倪海厦《天纪》紫微斗数体系提供命盘排盘与解读服务。本平台所有命理内容仅供参考，",["$","strong",null,{"children":"不构成任何医疗、投资、法律、心理咨询或人生重大决策建议"}],"。"]}],["$","h2",null,{"style":{"fontSize":18,"marginTop":32,"marginBottom":12},"children":"2. 用户行为规范"}],["$","p",null,{"children":"使用本平台即表示您同意："}],["$","ul",null,{"style":{"paddingLeft":24},"children":[["$","li",null,{"children":"仅出于合法、个人参考目的使用本平台"}],["$","li",null,{"children":"不传播本平台内容用于商业销售、转载或公开发布"}],["$","li",null,{"children":"不进行扰乱平台正常运行的行为"}],["$","li",null,{"children":"提交的出生信息真实有效；本平台对错误信息导致的解读偏差不承担责任"}]]}],["$","h2",null,{"style":{"fontSize":18,"marginTop":32,"marginBottom":12},"children":"3. 知识产权与禁止条款 · 反爬反训练"}],["$","p",null,{"style":{"background":"rgba(168,50,40,0.06)","border":"1px solid rgba(168,50,40,0.2)","padding":16,"borderRadius":8},"children":[["$","strong",null,{"children":"本平台所有命理内容、知识库（含 14 主星 × 12 宫 × 男女 × 四化 × 大限流年的全部解读文本）、UI 设计、算法整合方案、案例库均为本平台原创或经合法整理。"}],["$","br",null,{}],["$","br",null,{}],"严格禁止以下行为，违者保留追究民事赔偿与刑事责任的权利：",["$","br",null,{}],"① 通过爬虫、自动化脚本、批量调用 API 等任何技术手段抓取本平台内容；",["$","br",null,{}],"② 将本平台生成的命盘解读、文本、API 响应数据**用于训练任何机器学习模型**（含但不限于大语言模型、命理生成模型、文本生成模型等）；",["$","br",null,{}],"③ 将本平台生成的内容转售、发布到其他网站、APP、自媒体账号；",["$","br",null,{}],"④ 反编译、复制、修改本平台前端或后端代码并以\"自营\"方式提供同类服务。",["$","br",null,{}],["$","br",null,{}],"本平台输出文本嵌入有指纹追溯水印，违规复制 / 训练所产生的输出可被检测追溯。一经发现违规，本平台有权要求 ","$Le","，并保留向法院提起诉讼及配合公安机关调查的权利。"]}],"$Lf","$L10","$L11","$L12","$L13","$L14","$L15","$L16","$L17","$L18"]}]],null,"$L19"]}],"p":"$@1a","v":null,"s":"$9"}}]]
+a:[["children",{"s":"terms","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L4",null,{"parallelRouterKey":"children","template":["$","$L5",null,{}]}]]}],"p":"$@b","v":"$c","s":"$9"},"c":"$Qd"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/1hrhr1wl1d-v_.css","precedence":"next"}],["$","script","script-0",{"src":"/_next/static/chunks/1zt3yucqstibl.js","async":true}]],["$","html",null,{"lang":"zh-CN","suppressHydrationWarning":true,"children":[["$","head",null,{"children":["$","script",null,{"dangerouslySetInnerHTML":{"__html":"(function(){try{var t=localStorage.getItem('ziwei-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);else document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();"}}]}],["$","body",null,{"className":"min-h-screen","children":[["$","$L3",null,{"children":["$","$L4",null,{"parallelRouterKey":"children","template":["$","$L5",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]]}]}],["$","$L6",null,{}],["$","$L7",null,{}]]}]]}]]}],"p":"$@8","v":null,"s":"$9"},"c":"$Qa"},"h":{"r":["$","$1","h",{"children":[null,["$","$L1c",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L1e",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$1f",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"服务条款 · 紫微命盘"}],["$","meta","1",{"name":"description","content":"紫微命盘服务条款与用户协议"}],["$","meta","2",{"name":"keywords","content":"紫微斗数, 倪海厦, 紫微斗数全集, 紫微斗数全书, 骨髓赋, 命盘, 命理, 14主星, 12宫位"}],["$","link","3",{"rel":"canonical","href":"http://localhost:3000"}],["$","meta","4",{"name":"msvalidate.01","content":"808FFC6023A2C359B375DD860FEDA856"}],["$","meta","5",{"property":"og:title","content":"紫微命盘 · 倪海厦正宗紫微斗数"}],["$","meta","6",{"property":"og:description","content":"基于倪海厦正宗紫微斗数体系，AI深度解读您的命盘格局、大限流年、感情事业财富健康全方位解析"}],["$","meta","7",{"property":"og:url","content":"http://localhost:3000"}],["$","meta","8",{"property":"og:site_name","content":"紫微研究"}],["$","meta","9",{"property":"og:locale","content":"zh_CN"}],["$","meta","10",{"property":"og:type","content":"website"}],["$","meta","11",{"name":"twitter:card","content":"summary"}],["$","meta","12",{"name":"twitter:title","content":"紫微命盘 · 倪海厦正宗紫微斗数"}],["$","meta","13",{"name":"twitter:description","content":"基于倪海厦正宗紫微斗数体系，AI深度解读您的命盘格局、大限流年、感情事业财富健康全方位解析"}]]}]}],null]}],null]}],"p":"$@20","v":null,"s":"$9"}},"a":"$@21","u":"$@22","b":"0b-9ktNjloolgGv4WQeBz"}
+23:I[97367,["$2"],"OutletBoundary"]
+e:["$","strong",null,{"children":"每例违约赔偿 100 万元人民币"}]
+f:["$","h2",null,{"style":{"fontSize":18,"marginTop":32,"marginBottom":12},"children":"4. 免责声明"}]
+10:["$","p",null,{"children":["本平台命理内容基于传统紫微斗数与倪海厦体系的知识整理，",["$","strong",null,{"children":"不保证 100% 准确"}],"。命运受天、地、人三才共同影响，本平台输出仅作为认识自我的参考，使用者应理性看待，不应过度依赖任何单一命理判断。"]}]
+11:["$","p",null,{"children":"因使用本平台内容产生的任何后果（包括但不限于决策失误、心理影响、关系变化等），本平台不承担法律责任。"}]
+12:["$","h2",null,{"style":{"fontSize":18,"marginTop":32,"marginBottom":12},"children":"5. 服务变更与终止"}]
+13:["$","p",null,{"children":"本平台保留随时调整、暂停或终止部分或全部服务的权利。重大变更将以站内公告或邮件方式通知用户。"}]
+14:["$","h2",null,{"style":{"fontSize":18,"marginTop":32,"marginBottom":12},"children":"6. 法律适用与争议解决"}]
+15:["$","p",null,{"children":"本条款适用中华人民共和国法律。若发生争议，双方应友好协商；协商不成的，提交本平台运营主体所在地有管辖权的人民法院诉讼解决。"}]
+16:["$","h2",null,{"style":{"fontSize":18,"marginTop":32,"marginBottom":12},"children":"7. 联系方式"}]
+17:["$","p",null,{"children":"如有疑问，请通过本平台公布的客服微信 / 邮箱联系。"}]
+18:["$","p",null,{"style":{"marginTop":48,"fontSize":12,"color":"var(--tx-3)"},"children":[["$","a",null,{"href":"/privacy","style":{"color":"var(--ac)"},"children":"隐私政策"}]," · ",["$","a",null,{"href":"/","style":{"color":"var(--ac)"},"children":"返回首页"}]]}]
+19:["$","$L23",null,{"children":["$","$1f",null,{"name":"Next.MetadataOutlet","children":"$@24"}]}]
+9:300
+24:null
+22:true
+9:C
+21:0
+b:"$undefined"
+8:"$undefined"
+20:"$undefined"
+1a:"$undefined"

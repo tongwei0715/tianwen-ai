@@ -1,0 +1,11 @@
+data/
+*.jsonl
+*.jsonl.zst
+*.db
+*.db-wal
+*.db-shm
+deploy/.env
+__pycache__/
+*.pyc
+.venv/
+venv/
