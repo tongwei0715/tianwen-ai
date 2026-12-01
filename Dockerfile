@@ -2,10 +2,10 @@ FROM python:3.12-slim
 
 WORKDIR /srv
 
-COPY server/requirements.txt .
+COPY deploy/server/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY server/ .
+COPY deploy/server/ .
 
 ENV DB_PATH=/data/ziwei.db
 EXPOSE 8000

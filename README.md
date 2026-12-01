@@ -78,8 +78,8 @@ python3 deploy/server/import_data.py data --db data/ziwei.db
 ### 步骤 4：（可选）配置 AI 解读 Key
 
 ```bash
-cp deploy/.env.example deploy/.env
-# 编辑 deploy/.env，填入 AI_API_KEY（DeepSeek/OpenAI 兼容均可）
+cp .env.example .env
+# 编辑 .env，填入 AI_API_KEY（DeepSeek/OpenAI 兼容均可）
 ```
 
 > 不配 Key 也能用：排盘 + 十三宫断语查表完全正常，只有 `/api/interpret` 提示未配置。
@@ -87,7 +87,6 @@ cp deploy/.env.example deploy/.env
 ### 步骤 5：起服务
 
 ```bash
-cd deploy
 docker compose up -d --build
 ```
 
@@ -123,10 +122,10 @@ python3 -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
 nohup uvicorn app:app --host 127.0.0.1 --port 8000 > /tmp/ziwei-api.log 2>&1 &
 
-# 3) 配 nginx：复制 deploy/nginx.conf，改两处后 reload
+# 3) 配 nginx：复制根目录 nginx.conf，改两处后 reload
 #    - root 指向本仓库 out/ 的绝对路径
 #    - proxy_pass 的 http://api:8000 改成 http://127.0.0.1:8000
-sudo cp ../nginx.conf /etc/nginx/conf.d/ziwei.conf
+sudo cp ../../nginx.conf /etc/nginx/conf.d/ziwei.conf
 # 编辑后再：
 sudo nginx -t && sudo systemctl reload nginx
 ```
@@ -175,18 +174,20 @@ sudo nginx -t && sudo systemctl reload nginx
 ```
 ziwei-doushu-pro/
 ├── out/                     # 静态排盘站（Next.js 导出产物，已构建）
+├── data/                    # 运行时生成：下载的数据 + ziwei.db（.gitignore 忽略）
 ├── deploy/
-│   ├── server/
-│   │   ├── app.py           # FastAPI：查表 + AI 解读
-│   │   ├── import_data.py   # jsonl -> SQLite 导入
-│   │   └── requirements.txt
-│   ├── Dockerfile           # API 镜像
-│   ├── docker-compose.yml   # nginx + API 编排
-│   ├── nginx.conf           # 静态站 + 反代
-│   └── .env.example         # AI Key 模板
+│   └── server/
+│       ├── app.py           # FastAPI：查表 + AI 解读
+│       ├── import_data.py   # jsonl -> SQLite 导入
+│       └── requirements.txt
+├── Dockerfile               # API 镜像
+├── docker-compose.yml       # nginx + API 编排
+├── nginx.conf               # 静态站 + 反代
+├── .env.example             # AI Key 模板
 ├── scripts/
 │   ├── download_v4.py       # 断语数据集下载（按年份/全量）
 │   └── ziwei_pro.py         # 纯本地查表 CLI（无需服务）
+├── README.md
 └── LICENSE                  # MIT
 ```
 
