@@ -1,4 +1,4 @@
-# 紫微斗数完整版 · 自部署包（ziwei-doushu-pro）
+# 紫微斗数完整版 · 自部署包（tianwen-ai）
 
 > 一套「紫微斗数排盘 + 十三宫断语解读 + AI 深度解读」的完整自部署服务。
 > 目标：在任意 Linux 服务器上，`git clone` 之后照着本文件几步命令即可跑起来。
@@ -51,8 +51,8 @@ docker --version && docker compose version
 ### 步骤 1：clone 本仓库
 
 ```bash
-git clone https://github.com/<你的用户名>/ziwei-doushu-pro.git
-cd ziwei-doushu-pro
+git clone https://github.com/tongwei0715/tianwen-ai.git
+cd tianwen-ai
 ```
 
 ### 步骤 2：下载断语数据
@@ -110,7 +110,7 @@ curl http://127.0.0.1/
 ## 五、裸机安装（无 Docker）
 
 ```bash
-cd ziwei-doushu-pro
+cd tianwen-ai
 
 # 1) 数据下载 + 导入（同上）
 python3 scripts/download_v4.py 1990 --decompress --dest data
@@ -172,7 +172,7 @@ sudo nginx -t && sudo systemctl reload nginx
 ## 八、目录结构
 
 ```
-ziwei-doushu-pro/
+tianwen-ai/
 ├── out/                     # 静态排盘站（Next.js 导出产物，已构建）
 ├── data/                    # 运行时生成：下载的数据 + ziwei.db（.gitignore 忽略）
 ├── deploy/
