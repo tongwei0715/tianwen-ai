@@ -4,14 +4,21 @@
 app.py —— 紫微斗数「完整版」后端 API
 
 端点：
-  GET  /api/health                      健康检查（含数据库是否就绪）
-  GET  /api/chart?y=&m=&d=&hour=&g=     按生辰查 13 维断语（hour 为钟点，自动转时辰）
-  GET  /api/chart?y=&m=&d=&shi=&g=      直接用时辰序号 0-11
-  POST /api/interpret                   对命盘做 AI 深度解读/问答（可选，需配 AI Key）
+  GET  /api/health                       健康检查（db 是否就绪、ai 是否配置）
+  GET  /api/chart?y=&m=&d=&hour=&g=      按生辰查 13 维断语（hour 为钟点，自动转时辰）
+  GET  /api/chart?y=&m=&d=&shi=&g=       直接用时辰序号 0-11
+  POST /api/interpret                    命理解读（AI 对话，SSE 流式）
+  POST /api/heming                       合盘分析（AI，SSE 流式）
+
+前端契约（与 out/ 静态站对齐）：
+  - POST /api/interpret  body = { chart: ZiweiChart, messages: [{role,content}] }
+    chart.birthInfo = { year, month, day, hour, gender }，其中 hour 是「时辰序号 0-11」。
+    响应 = text/event-stream，逐行 `data: {"delta":{"text":"..."}}`，结尾 `data: [DONE]`。
+  - POST /api/heming      body = { chartA, chartB, question }，响应同 SSE 格式。
 
 环境变量：
   DB_PATH      SQLite 路径（默认 ./ziwei.db）
-  AI_API_KEY   外部 LLM Key（OpenAI 兼容，如 DeepSeek；不配则 /api/interpret 提示未配置）
+  AI_API_KEY   外部 LLM Key（OpenAI 兼容，如 DeepSeek）
   AI_BASE_URL  LLM 接口基址（默认 https://api.deepseek.com/v1）
   AI_MODEL     模型名（默认 deepseek-chat）
 
@@ -28,6 +35,7 @@ from typing import Optional
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 DIMS = ['overview', 'personality', 'love', 'career', 'wealth', 'health',
@@ -42,13 +50,14 @@ DIM_CN = {
 }
 
 SHICHEN = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥']
+SI_HUA_CN = {'lu': '禄', 'quan': '权', 'ke': '科', 'ji': '忌'}
 
 DB_PATH = os.environ.get('DB_PATH', './ziwei.db')
 AI_API_KEY = os.environ.get('AI_API_KEY', '')
 AI_BASE_URL = os.environ.get('AI_BASE_URL', 'https://api.deepseek.com/v1').rstrip('/')
 AI_MODEL = os.environ.get('AI_MODEL', 'deepseek-chat')
 
-app = FastAPI(title='ziwei-pro', version='1.0.0')
+app = FastAPI(title='ziwei-pro', version='2.0.0')
 app.add_middleware(
     CORSMiddleware,
     allow_origins=['*'],
@@ -56,6 +65,8 @@ app.add_middleware(
     allow_headers=['*'],
 )
 
+
+# ───────────────────────── 工具函数 ─────────────────────────
 
 def hour_to_shi(hour: int) -> int:
     """钟点 -> 时辰序号。子时跨 23:00-01:00。"""
@@ -87,10 +98,57 @@ def query_chart(k: str):
     }
 
 
-def llm_completion(messages, max_tokens=2048):
-    """OpenAI 兼容 chat completions（非流式）。"""
-    body = json.dumps({'model': AI_MODEL, 'messages': messages,
-                       'max_tokens': max_tokens, 'stream': False}).encode()
+def summarize_chart(chart: dict) -> str:
+    """把命盘对象转成文字摘要（查表未命中时的 fallback 上下文）。"""
+    bi = chart.get('birthInfo') or {}
+    y, m, d = bi.get('year'), bi.get('month'), bi.get('day')
+    h = bi.get('hour', 0)
+    g = '男' if bi.get('gender') == 'male' else '女'
+    lines = [f"出生：{y}年{m}月{d}日 {SHICHEN[h]}时 {g}命"]
+    if chart.get('wuxingJuName'):
+        lines.append(f"五行局：{chart.get('wuxingJuName')}")
+    if chart.get('mingZhu') or chart.get('shenZhu'):
+        lines.append(f"命主：{chart.get('mingZhu') or '-'}  身主：{chart.get('shenZhu') or '-'}")
+    lines.append("十二宫：")
+    for p in chart.get('palaces') or []:
+        branch = p.get('branch', 0)
+        stars = p.get('stars') or []
+        major = [s.get('name', '') for s in stars if s.get('type') == 'major']
+        sihua = [f"{s.get('name')}{SI_HUA_CN.get(s.get('siHua'), s.get('siHua') or '')}"
+                 for s in stars if s.get('siHua')]
+        if p.get('isEmpty'):
+            major = p.get('borrowedStars') or ['空宫(借对宫)']
+        flags = []
+        if p.get('isMingGong'):
+            flags.append('命宫')
+        if p.get('isShenGong'):
+            flags.append('身宫')
+        label = f"[{'/'.join(flags)}]" if flags else ''
+        star_str = '、'.join(major) or '无主星'
+        hua_str = f" · 化{'、'.join(sihua)}" if sihua else ''
+        lines.append(f"  {p.get('name','')}({SHICHEN[branch]}){label}: {star_str}{hua_str}")
+    return '\n'.join(lines)
+
+
+def build_context(rec, chart: dict) -> str:
+    if rec:
+        parts = [f"命宫主星：{rec['mingStar'] or '无主星'}"]
+        for dim in DIMS:
+            txt = rec['dims'].get(dim, '')
+            if txt:
+                parts.append(f"【{DIM_CN[dim]}】\n{txt.strip()}")
+        return '\n\n'.join(parts)
+    return summarize_chart(chart)
+
+
+def llm_stream(messages, max_tokens=2048):
+    """调 OpenAI 兼容接口 stream=true，逐段 yield 增量文本。"""
+    body = json.dumps({
+        'model': AI_MODEL,
+        'messages': messages,
+        'stream': True,
+        'max_tokens': max_tokens,
+    }).encode()
     req = urllib.request.Request(
         f"{AI_BASE_URL}/chat/completions",
         data=body,
@@ -99,10 +157,41 @@ def llm_completion(messages, max_tokens=2048):
             'Authorization': f"Bearer {AI_API_KEY}",
         },
     )
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        data = json.loads(resp.read().decode())
-    return data['choices'][0]['message']['content']
+    resp = urllib.request.urlopen(req, timeout=300)
+    for raw in resp:
+        line = raw.decode('utf-8', errors='ignore').strip()
+        if not line.startswith('data:'):
+            continue
+        data = line[5:].strip()
+        if data == '[DONE]':
+            break
+        try:
+            obj = json.loads(data)
+            delta = obj['choices'][0]['delta'].get('content') or ''
+        except Exception:
+            continue
+        if delta:
+            yield delta
 
+
+def sse_event(text: str) -> str:
+    return f"data: {json.dumps({'delta': {'text': text}}, ensure_ascii=False)}\n\n"
+
+
+SSE_HEADERS = {
+    'Cache-Control': 'no-cache',
+    'X-Accel-Buffering': 'no',
+    'Connection': 'keep-alive',
+}
+
+SYS_PROMPT = (
+    "你是资深紫微斗数命理师，基于倪海厦《天纪》体系。"
+    "请依据提供的命盘信息与断语，用口语化、直接、有温度的中文回答用户。"
+    "忠实于断语内容，不编造断语里没有的结论；涉及医疗、投资、法律时提醒仅供参考。"
+)
+
+
+# ───────────────────────── 端点 ─────────────────────────
 
 @app.get('/api/health')
 def health():
@@ -140,51 +229,85 @@ def chart(
 
 
 class InterpretReq(BaseModel):
-    y: int
-    m: int
-    d: int
-    hour: Optional[int] = None
-    shi: Optional[int] = None
-    g: str = 'male'
-    question: str = ''
+    chart: dict = {}
+    messages: list = []
 
 
 @app.post('/api/interpret')
 def interpret(req: InterpretReq):
+    # 未配 Key：也返回 200 + SSE，让前端显示具体原因而非笼统"解读失败"
     if not AI_API_KEY:
-        raise HTTPException(400, '后端未配置 AI_API_KEY，AI 解读不可用')
+        def no_key_gen():
+            yield sse_event(
+                '未配置 AI_API_KEY。请在部署目录的 .env 里填入 DeepSeek/OpenAI 兼容的 Key，'
+                '然后 `docker compose up -d --build` 重启。\n'
+                '（排盘与十三宫断语不受影响，仅 AI 对话需要 Key。）'
+            )
+            yield 'data: [DONE]\n\n'
+        return StreamingResponse(no_key_gen(), media_type='text/event-stream', headers=SSE_HEADERS)
 
-    shi = req.shi if req.shi is not None else (hour_to_shi(req.hour) if req.hour is not None else None)
-    if shi is None:
-        raise HTTPException(400, '需提供 hour 或 shi')
-    k = make_key(req.y, req.m, req.d, shi, req.g)
-    rec = query_chart(k)
-    if rec is None:
-        raise HTTPException(404, f'未命中 {k}')
+    bi = req.chart.get('birthInfo') or {}
+    y, m, d = bi.get('year'), bi.get('month'), bi.get('day')
+    shi = bi.get('hour')          # 注意：birthInfo.hour 就是时辰序号 0-11
+    g = bi.get('gender', 'male')
 
-    # 拼上下文：命盘信息 + 13 维断语
-    ctx_parts = [f"命宫主星：{rec['mingStar'] or '无主星'}"]
-    for dim in DIMS:
-        txt = rec['dims'].get(dim, '')
-        if txt:
-            ctx_parts.append(f"【{DIM_CN[dim]}】\n{txt.strip()}")
-    context = "\n\n".join(ctx_parts)
+    rec = None
+    if None not in (y, m, d, shi):
+        try:
+            rec = query_chart(make_key(int(y), int(m), int(d), int(shi), g))
+        except Exception:
+            rec = None
 
-    sys_prompt = (
-        "你是资深紫微斗数命理师，基于倪海厦《天纪》体系。"
-        "请依据用户提供的命盘断语上下文，用口语化、直接、有温度的中文回答用户问题。"
-        "忠实于断语内容，不编造断语里没有的结论；涉及医疗、投资、法律时提醒仅供参考。"
+    context = build_context(rec, req.chart)
+    msgs = [
+        {'role': 'system', 'content': SYS_PROMPT},
+        {'role': 'system', 'content': f"当前命盘信息如下：\n\n{context}"},
+    ] + list(req.messages)
+
+    def gen():
+        try:
+            for delta in llm_stream(msgs):
+                yield sse_event(delta)
+        except Exception as e:  # noqa: BLE001
+            yield sse_event(f"\n\n[解读出错] {e}")
+        yield 'data: [DONE]\n\n'
+
+    return StreamingResponse(gen(), media_type='text/event-stream', headers=SSE_HEADERS)
+
+
+class HemingReq(BaseModel):
+    chartA: dict = {}
+    chartB: dict = {}
+    question: Optional[str] = None
+
+
+@app.post('/api/heming')
+def heming(req: HemingReq):
+    if not AI_API_KEY:
+        def no_key_gen():
+            yield sse_event('未配置 AI_API_KEY，合盘 AI 分析不可用。请在 .env 配置后重启。')
+            yield 'data: [DONE]\n\n'
+        return StreamingResponse(no_key_gen(), media_type='text/event-stream', headers=SSE_HEADERS)
+
+    ctx_a = summarize_chart(req.chartA)
+    ctx_b = summarize_chart(req.chartB)
+    sys_p = (
+        "你是资深紫微斗数命理师，基于倪海厦《天纪》体系，擅长合盘分析。"
+        "请对比两张命盘，用口语化、直接、有温度的中文分析两人的关系格局与相处课题。"
+        "涉及婚姻、医疗、投资、法律时提醒仅供参考。"
     )
-    user_prompt = (
-        f"以下是一张紫微斗数命盘的 13 维解读：\n\n{context}\n\n"
-        f"用户的问题：{req.question or '请综合解读这张命盘，给出命格总评和人生建议'}"
+    user_p = (
+        f"命盘 A：\n{ctx_a}\n\n命盘 B：\n{ctx_b}\n\n"
+        f"请分析两人合盘：{req.question or '对比两人关系格局、相处课题与需要注意的地方'}"
     )
-    try:
-        answer = llm_completion([
-            {'role': 'system', 'content': sys_prompt},
-            {'role': 'user', 'content': user_prompt},
-        ])
-    except Exception as e:  # noqa: BLE001
-        raise HTTPException(502, f'LLM 调用失败: {e}')
+    msgs = [{'role': 'system', 'content': sys_p}, {'role': 'user', 'content': user_p}]
 
-    return {'k': k, 'answer': answer}
+    def gen():
+        try:
+            for delta in llm_stream(msgs):
+                yield sse_event(delta)
+        except Exception as e:  # noqa: BLE001
+            yield sse_event(f"\n\n[解读出错] {e}")
+        yield 'data: [DONE]\n\n'
+
+    return StreamingResponse(gen(), media_type='text/event-stream', headers=SSE_HEADERS)

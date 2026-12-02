@@ -139,7 +139,12 @@ sudo nginx -t && sudo systemctl reload nginx
 | `GET /api/health` | 健康检查（db 是否就绪、ai 是否配置） |
 | `GET /api/chart?y=&m=&d=&hour=&g=` | `hour` 为出生钟点 0-23，自动转时辰序号 |
 | `GET /api/chart?y=&m=&d=&shi=&g=` | `shi` 为时辰序号 0-11（子=0 … 亥=11） |
-| `POST /api/interpret` | body `{y,m,d,hour,g,question}`，AI 深度解读（需 AI_API_KEY） |
+| `POST /api/interpret` | body `{chart, messages}`，命理解读（AI 对话，SSE 流式，需 AI_API_KEY） |
+| `POST /api/heming` | body `{chartA, chartB, question}`，合盘分析（SSE 流式，需 AI_API_KEY） |
+
+> `interpret` / `heming` 是 **SSE 流式接口**（`text/event-stream`），响应逐行
+> `data: {"delta":{"text":"..."}}`，结尾 `data: [DONE]`。前端排盘站已按此契约对接，
+> 后端 `app.py` 从 `chart.birthInfo` 提取生辰（`hour` 即时辰序号）查断语库后送 LLM。
 
 **查表键规则**：`k = 公历日期-时辰序号-性别`，如 `1990-06-15-3-female`。
 **钟点转时辰**：`((hour+1)//2) % 12`，子时跨 23:00–01:00。
